@@ -3,7 +3,7 @@ from merlin.categorizer_single import CategoryClassifier
 import json
 
 # Initialize the classifier with the category list file
-classifier = CategoryClassifier(category_file="Sporday_Kategori_Tüm_Sporlar.xlsx")
+classifier = CategoryClassifier(category_file="categories.xlsx")
 
 # Single product classification example
 product_name = "Camo Hunting Shirt"
