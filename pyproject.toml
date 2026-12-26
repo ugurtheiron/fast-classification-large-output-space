@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "merlin"
 version = "0.1.0"
-description = "Map product titles to a 3-level category tree using OpenAI embeddings."
+description = "Fast text classification with a large output space, using OpenAI embeddings."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -28,7 +28,7 @@ faiss = ["faiss-cpu>=1.9"]
 dev = ["pytest", "ruff"]
 
 [project.urls]
-Homepage = "https://github.com/ugurtheiron/fast-product-catagorization"
+Homepage = "https://github.com/ugurtheiron/fast-classification-large-output-space"
 
 [tool.setuptools.packages.find]
 include = ["merlin*"]

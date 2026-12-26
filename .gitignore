@@ -36,7 +36,7 @@ category_embeddings.pkl
 
 #custom
 memo.txt
-Sporday_Kategori_Tüm_Sporlar.xlsx
+*.xlsx
 
 # FAISS index
 cache/

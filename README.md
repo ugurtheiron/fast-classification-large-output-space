@@ -1,8 +1,10 @@
-# Merlin Product Categorization
+# Fast classification with a large output space
 
-Merlin helps automatically map product titles to a three-level category tree using AI. I built this because manually categorizing products is painfully slow, and I needed something that could handle both speed and accuracy depending on the situation.
+Classifies short texts when the list of possible labels is too long to put in a single prompt. Labels are embedded once and cached; each input is then matched by cosine similarity, or narrowed to a few candidates with FAISS and decided by GPT.
 
-- [Merlin Product Categorization](#merlin-product-categorization)
+The example in this repository maps product titles to a three-level category tree. The Python package is called `merlin`.
+
+- [Fast classification with a large output space](#fast-classification-with-a-large-output-space)
   - [How it works](#how-it-works)
     - [Single Similarity (The Fast Way)](#single-similarity-the-fast-way)
     - [Top-K + GPT (The Accurate Way)](#top-k--gpt-the-accurate-way)
@@ -12,7 +14,7 @@ Merlin helps automatically map product titles to a three-level category tree usi
 
 ## How it works
 
-There are two ways to categorize products, which one you choose depends on what you need:
+There are two ways to classify an input (a product title in the example); which one you choose depends on what you need:
 
 ### Single Similarity (The Fast Way)
 This is my go-to for bulk processing. Here's what happens:
@@ -26,14 +28,14 @@ This is my go-to for bulk processing. Here's what happens:
 
 this approach:
 - Lightning fast once set up
-- No extra API calls = lower costs
+- Only one embedding request per product (or per batch of 100), no GPT call
 - Predictable results every time
 - Perfect when you need to process thousands of products
 
 ### Top-K + GPT (The Accurate Way)
 When accuracy matters more than speed, this is the way to go:
 
-![Cosine Similarity](./drawio/knn+gpt.png)
+![Top-K + GPT pipeline](./drawio/knn+gpt.png)
 
 - Same embedding setup, but we store everything in a FAISS index for faster searching
 - For each product, we find the 15 most similar categories using vector search
@@ -52,7 +54,6 @@ This works better because:
 - Works with single products or batch processing
 - You can tweak the similarity thresholds to be more or less picky
 - Just drop your OpenAI key in a `.env` file and you're good to go
-- Bonus: there's even a CLI if you want to test things quickly
 
 ## Getting started
 ```bash
@@ -72,20 +73,22 @@ ruff check .
 pytest
 ```
 
+Your category file is an Excel sheet with three columns: `Translation Level 1`, `Translation Level 2` and `Translation Level 3` (for example: Sports | Running | Shoes).
+
 Use the helpers directly from Python:
 
 ```python
 # Method 1: Single Similarity (Fast)
 from merlin.categorizer_single import CategoryClassifier
 
-classifier = CategoryClassifier("Sporday_Kategori_Tüm_Sporlar.xlsx")
+classifier = CategoryClassifier("categories.xlsx")
 result = classifier.classify("Camo Hunting Shirt")
 print(result)
 
 # Method 2: Top-K + GPT Selection (Accurate)
 from merlin.categorizer_top_k import load_category_file, ensure_category_index, categorize_product
 
-categories = load_category_file("Sporday_Kategori_Tüm_Sporlar.xlsx")
+categories = load_category_file("categories.xlsx")
 ensure_category_index(categories)
 result = categorize_product("Camo Hunting Shirt", None)
 print(result)
